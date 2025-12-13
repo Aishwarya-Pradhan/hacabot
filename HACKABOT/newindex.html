@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus Event Navigator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  padding-top:130px; 
+  font-family:Arial, sans-serif;
+  background:#001f3f url("KIIT7.png") no-repeat center/cover fixed;
+  color:white;
+  text-align:center;
+}
+
+
+/* HEADINGS */
+.slide-heading{
+  font-family:'Cinzel Decorative',cursive;
+  font-size:34px;
+  color:white;
+  margin:25px 0;
+}
+#campus-title{
+  font-family: "Times New Roman", Times, serif;
+  font-size: 27px;
+  color: white;
+  letter-spacing: 2px;
+  margin-top: -5px;
+}
+
+
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 6px 20px;
+  background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('SC.jpeg');
+  background-size: cover;
+  background-position: center;
+  z-index: 1000;
+}
+
+.namaste-svg {
+  width: 100%;
+  max-width: 600px;
+  height: 120px;
+  margin: 0 auto;
+}
+.namaste-svg text {
+  font-family: 'Times New Roman';
+  font-size: 110px;
+  fill: none;
+  stroke: #f1c40f;
+  stroke-width: 2;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawText 4s ease forwards;
+}
+@keyframes drawText {
+  to { stroke-dashoffset: 0; fill: #f1c40f; }
+}
+
+/* LOGIN NAV */
+#loginBar{
+  position:fixed;
+  top:15px;
+  right:25px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  z-index:2000;
+  background:rgba(0,0,0,0.35);
+  padding:8px 12px;
+  border-radius:12px;
+  backdrop-filter: blur(8px);
+}
+
+#loginBar select{
+  background:rgba(0,0,0,0.6);
+  color:#f1c40f;
+  border:1px solid #f1c40f;
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:bold;
+}
+
+#loginBar button{
+  background:#f1c40f;
+  color:black;
+  border:none;
+  padding:6px 12px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#roleText{ font-size:13px; }
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.block{
+  height:140px;
+  border-radius:12px;
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:0.4s;
+}
+
+.block span{
+  background:rgba(0,0,0,0.7);
+  padding:10px 16px;
+  border-radius:8px;
+  color:#f1c40f;
+  font-weight:bold;
+}
+
+.glow{
+  box-shadow:0 0 25px #f1c40f, 0 0 40px #f1c40f;
+  transform:scale(1.05);
+}
+
+
+.event-card{
+  background:rgba(0,0,0,0.6);
+  padding:16px;
+  border-radius:12px;
+  margin:16px auto;
+  max-width:900px;
+  text-align:left;
+}
+
+
+#calendar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:10px;
+  background:rgba(0,0,0,0.95);
+  padding:20px;
+  border-radius:14px;
+  max-width:900px;
+  margin:auto;
+}
+
+.calendar-cell{
+  background:rgba(20,20,20,0.9);
+  padding:10px;
+  border-radius:8px;
+  min-height:70px;
+}
+
+.calendar-event{
+  background:#f1c40f;
+  color:black;
+  font-weight:bold;
+}
+.interested-btn {
+  background: #f1c40f;   
+  color: black;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 10px #f1c40f, 0 0 20px #f1c40f;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.interested-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #f1c40f, 0 0 30px #f1c40f;
+}
+
+.block:hover {
+    transform: scale(1.08);          
+    box-shadow: 0 0 25px #f1c40f, 0 0 40px #f1c40f; 
+    transition: 0.3s;                
+}
+/* FOOTER */
+footer {
+    position: fixed;      
+    bottom: 0;            
+    left: 0;              
+    width: 100%;          
+    background: rgba(0,0,0,0.8);  
+    color: #f8f7f3;       
+    text-align: center;   
+    padding: 12px 0;     
+    font-size: 14px;      
+    z-index: 2000;        
+}
+
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <svg viewBox="0 0 800 200" class="namaste-svg">
+    <text x="50%" y="50%" text-anchor="middle">Events Everywhere !!</text>
+  </svg>
+  <p id="campus-title">CAMPUS EVENT NAVIGATOR</p>
+
+</header>
+
+<div id="loginBar">
+  <select id="userRole">
+    <option value="student">Student</option>
+    <option value="society">Society</option>
+  </select>
+
+  <button onclick="setRole()">Login</button>
+
+  <button onclick="openRegisterForm()">Register</button>
+
+  <span id="roleText"></span>
+
+  <button id="logoutBtn" onclick="logout()" style="background:#ff4d4d;color:white;">
+    Logout
+  </button>
+</div>
+
+
+
+<br><br><br><br><br>
+
+<h2  class="slide-heading">EVENTS</h2>
+
+<div class="grid">
+  <div class="block" data-category="technical" style="background-image:url('TECH4.jpg')"><span>TECHNICAL</span></div>
+  <div class="block" data-category="cultural" style="background-image:url('CUL1.jpg')"><span>CULTURAL</span></div>
+  <div class="block" data-category="sports" style="background-image:url('SPO1.jpg')"><span>SPORTS</span></div>
+  <div class="block" data-category="academic" style="background-image:url('ACA1.jpg')"><span>ACADEMIC</span></div>
+</div>
+<div id="featuredList"></div>
+<div id="calendarSection">
+
+  <h2 class="slide-heading" style="color:white;text-align:center;">
+    CAMPUS EVENT CALENDER
+  </h2>
+
+  <div style="display:flex;justify-content:center;gap:20px;margin-bottom:10px;">
+    <button onclick="changeMonth(-1)">◀</button>
+    <span id="monthYear"></span>
+    <button onclick="changeMonth(1)">▶</button>
+  </div>
+<h2 class="slide-heading">Most Popular Events</h2>
+<div id="popularEvents"></div>
+
+  <div id="calendar"></div>
+
+</div>
+<div id="loginOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); align-items:center; justify-content:center; z-index:3000;">
+  <div style="background:white;color:black;padding:20px;border-radius:12px;width:350px;text-align:left;">
+    <h3>Login</h3>
+    <label>Email:</label>
+    <input id="loginEmail" type="email" placeholder="Email" style="width:100%;margin:6px;">
+    
+    <label>Password:</label>
+    <input id="loginPass" type="password" placeholder="Password" style="width:100%;margin:6px;">
+    
+    <label>Role:</label>
+    <select id="loginRole" style="width:100%;margin:6px;">
+        <option value="student">Student</option>
+        <option value="society">Society</option>
+    </select>
+
+    <button onclick="submitLogin()">Login</button>
+    <button onclick="document.getElementById('loginOverlay').style.display='none'">Cancel</button>
+  </div>
+</div>
+<footer>
+  Our Roots,Our Pride ♥ — by AI AVENGERS
+</footer>
+<script>
+     const featuredList = document.getElementById("featuredList");
+
+    const calendarSection = document.getElementById("calendarSection");
+
+let role="student", selectedCategory=null;
+let currentMonth=new Date().getMonth(), currentYear=new Date().getFullYear();
+
+function setRole(){
+    role = userRole.value;  
+    roleText.innerText = role;
+    loadEvents(); 
+}
+
+function scrollToSelectedState(){
+  const val=stateSelect.value;
+  if(!val) return;
+  const block=document.querySelector(`.block[data-category="${val}"]`);
+  block.scrollIntoView({behavior:"smooth",block:"center"});
+  block.classList.add("glow");
+  setTimeout(()=>block.classList.remove("glow"),2000);
+}
+
+
+function openEventForm(cat){
+  const html=`
+  <div id="formOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:3000;">
+    <div style="background:white;color:black;padding:20px;border-radius:12px;width:350px;text-align:left;">
+      <h3>Post ${cat.toUpperCase()} Event</h3>
+      <label>Title:</label>
+      <input id="evTitle" placeholder="Event Title" style="width:100%;margin:6px;">
+      
+      <label>Date:</label>
+      <input id="evDate" type="date" style="width:100%;margin:6px;">
+      
+      <label>Venue:</label>
+      <input id="evVenue" placeholder="Venue" style="width:100%;margin:6px;">
+      
+      <label>Description:</label>
+      <textarea id="evDesc" placeholder="Description" style="width:100%;margin:6px;"></textarea>
+      <label>Poster (optional):</label>
+<input type="file" id="evPoster" accept="image/*" style="width:100%;margin:6px;">
+
+      <label>Registration Link:</label>
+      <input id="evLink" placeholder="Google Form Link" style="width:100%;margin:6px;">
+      <label>Last Registration Date:</label>
+    <input id="evEndDate" type="date" style="width:100%;margin:6px;">
+
+      <button onclick="saveEvent('${cat}')">Post</button>
+      <button onclick="document.getElementById('formOverlay').remove()">Cancel</button>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML("beforeend", html);
+}
+
+function saveEvent(cat) {
+    let posterFile = evPoster.files[0];
+    let posterURL = "";
+
+    if (posterFile) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            posterURL = e.target.result;
+
+            let events = JSON.parse(localStorage.getItem("events") || "[]");
+            events.push({
+                category: cat,
+                title: evTitle.value,
+                date: evDate.value,
+                venue: evVenue.value,
+                desc: evDesc.value,
+                link: evLink.value,   
+                poster: posterURL     
+            });
+            localStorage.setItem("events", JSON.stringify(events));
+            document.getElementById("formOverlay").remove();
+            loadEvents();
+        };
+        reader.readAsDataURL(posterFile);
+    } else {
+        let events = JSON.parse(localStorage.getItem("events") || "[]");
+        events.push({
+            category: cat,
+            title: evTitle.value,
+            date: evDate.value,
+            venue: evVenue.value,
+            desc: evDesc.value,
+            link: evLink.value,
+            poster: ""   
+        });
+        localStorage.setItem("events", JSON.stringify(events));
+        document.getElementById("formOverlay").remove();
+        loadEvents();
+    }
+}
+
+
+// Update role on login
+function setRole(){
+    const selectedRole = userRole.value;
+    const email = prompt("Enter Email:");
+    const pass = prompt("Enter Password:");
+
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+    const user = users.find(
+        u => u.email === email && u.password === pass && u.role === selectedRole
+    );
+
+    if(!user){
+        alert("Invalid credentials or role mismatch!");
+        return;
+    }
+
+    role = selectedRole;
+    localStorage.setItem("loggedInRole", role);   
+    roleText.innerText = role;
+    loadEvents();
+}
+function setRole() {
+    // Show login overlay
+    document.getElementById('loginOverlay').style.display = 'flex';
+}
+
+function submitLogin() {
+    const email = document.getElementById("loginEmail").value;
+    const pass = document.getElementById("loginPass").value;
+    const selectedRole = document.getElementById("loginRole").value;
+
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+    const user = users.find(u => u.email === email && u.password === pass && u.role === selectedRole);
+
+    if(!user){
+        alert("Invalid credentials or role mismatch!");
+        return;
+    }
+
+    role = selectedRole;
+    localStorage.setItem("loggedInRole", role);
+    roleText.innerText = role;
+
+    
+    document.getElementById('loginOverlay').style.display = 'none';
+
+    loadEvents();
+}
+
+
+
+
+function loadEvents() {
+    if (!role) {
+        featuredList.innerHTML = `
+            <div class="event-card" style="text-align:center">
+                <h3 style="color:#f1c40f">Please login or register to view events</h3>
+            </div>
+        `;
+        calendarSection.style.display = "none";
+        document.getElementById("popularEvents").innerHTML = "";
+        return;
+    }
+    calendarSection.style.display = "block";
+    featuredList.innerHTML = "";
+
+
+    let events = JSON.parse(localStorage.getItem("events") || "[]");
+
+
+    events = events.filter(e => !selectedCategory || e.category === selectedCategory);
+
+
+    if (events.length === 0) {
+        featuredList.innerHTML = `
+            <div class="event-card" style="text-align:center">
+                <h3 style="color:#f1c40f">No events to display.</h3>
+            </div>
+        `;
+    } else {
+        
+        events.forEach(e => {
+            
+            let posterHTML = e.poster 
+                ? `<img src="${e.poster}" style="max-width:100%;margin:10px 0;border-radius:8px;">` 
+                : "";
+
+            
+            let interestedButton = "";
+            if (role === "student" && e.link) {
+                interestedButton = `<button class="interested-btn" onclick="markInterested('${e.title}', '${e.link}')">I'm Interested</button>`;
+            }
+
+            
+            featuredList.innerHTML += `
+                <div class="event-card">
+                    <h3 style="color:#f1c40f">${e.title}</h3>
+                    <p>${e.date} | ${e.venue}</p>
+                    <p>${e.desc}</p>
+                    ${posterHTML}
+                    ${interestedButton}
+                </div>
+            `;
+        });
+    }
+
+    
+    if (!document.getElementById("interestedBtnStyle")) {
+        const style = document.createElement('style');
+        style.id = "interestedBtnStyle";
+        style.innerHTML = `
+            .interested-btn {
+                background: #f1c40f;
+                color: black;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-weight: bold;
+                cursor: pointer;
+                box-shadow: 0 0 10px #f1c40f, 0 0 20px #f1c40f;
+                transition: 0.3s;
+            }
+            .interested-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 0 20px #f1c40f, 0 0 30px #f1c40f;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    
+    displayPopularEvents();
+}
+
+
+function markInterested(eventTitle, eventLink) {
+    let popularity = JSON.parse(localStorage.getItem("popularity") || "{}");
+
+    if (!popularity[eventTitle]) popularity[eventTitle] = 0;
+    popularity[eventTitle]++;
+    localStorage.setItem("popularity", JSON.stringify(popularity));
+
+    if(eventLink) window.open(eventLink, "_blank");
+
+    loadEvents(); 
+}
+
+
+function displayPopularEvents() {
+    const container = document.getElementById("popularEvents");
+    container.innerHTML = "";
+
+    let popularity = JSON.parse(localStorage.getItem("popularity") || "{}");
+    let events = JSON.parse(localStorage.getItem("events") || "[]");
+
+    let sortedEvents = events.map(e => ({...e, count: popularity[e.title] || 0}));
+    sortedEvents.sort((a, b) => b.count - a.count);
+
+    sortedEvents.slice(0, 5).forEach(e => {
+        let posterHTML = e.poster 
+            ? `<img src="${e.poster}" style="max-width:100%;margin:10px 0;border-radius:8px;">` 
+            : "";
+
+        container.innerHTML += `
+            <div class="event-card">
+                <h3 style="color:#f1c40f">${e.title}</h3>
+                <p>${e.date} | ${e.venue}</p>
+                <p>${e.desc}</p>
+                ${posterHTML}
+                <p><strong>Popularity:</strong> ${e.count}</p>
+            </div>
+        `;
+    });
+}
+
+function registerEvent(eventId) {
+    let registrations = JSON.parse(localStorage.getItem("registrations") || "[]");
+    registrations.push({ eventId: eventId, student: "currentStudent" }); // optionally, store student id
+    localStorage.setItem("registrations", JSON.stringify(registrations));
+    loadEvents(); 
+}
+
+
+function registerEvent(eventId) {
+    let registrations = JSON.parse(localStorage.getItem("registrations") || "[]");
+    registrations.push({ eventId: eventId, student: "currentStudent" }); 
+    localStorage.setItem("registrations", JSON.stringify(registrations));
+    loadEvents(); 
+}
+
+
+function buildCalendar() {
+    const cal = document.getElementById("calendar");
+    cal.innerHTML = "";
+    monthYear.innerText = new Date(currentYear, currentMonth).toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    let events = JSON.parse(localStorage.getItem("events") || "[]");
+    const today = new Date();
+
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    for (let i = 1; i <= daysInMonth; i++) {
+        let dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+        
+        
+        let todaysEvents = events.filter(e => e.date === dateStr && (!e.endDate || new Date(e.endDate) >= today));
+
+        let cell = document.createElement("div");
+        cell.className = "calendar-cell";
+        cell.textContent = i;
+
+        if (todaysEvents.length > 0) {
+            cell.classList.add("calendar-event");
+            cell.title = todaysEvents.map(ev => `${ev.title} | ${ev.venue}`).join("\n");
+        }
+
+        cal.appendChild(cell);
+    }
+}
+
+
+function changeMonth(n){
+  currentMonth+=n;
+  if(currentMonth<0){currentMonth=11;currentYear--}
+  if(currentMonth>11){currentMonth=0;currentYear++}
+  buildCalendar();
+}
+
+
+function openRegisterForm() {
+    const html = `
+    <div id="registerOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:3000;">
+        <div style="background:white;color:black;padding:20px;border-radius:12px;width:350px;text-align:left;">
+            <h3>Register Account</h3>
+            <label>Name:</label>
+            <input id="regName" placeholder="Your Name" style="width:100%;margin:6px;">
+            
+            <label>Role:</label>
+            <select id="regRole" style="width:100%;margin:6px;">
+                <option value="student">Student</option>
+                <option value="society">Society</option>
+            </select>
+            
+            <label>Email:</label>
+            <input id="regEmail" placeholder="Email" style="width:100%;margin:6px;">
+            
+            <label>Password:</label>
+            <input id="regPass" type="password" placeholder="Password" style="width:100%;margin:6px;">
+            
+            <button onclick="registerUser()">Register</button>
+            <button onclick="document.getElementById('registerOverlay').remove()">Cancel</button>
+        </div>
+    </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", html);
+}
+function registerUser() {
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    const name = document.getElementById("regName").value;
+    const role = document.getElementById("regRole").value;
+    const email = document.getElementById("regEmail").value;
+    const pass = document.getElementById("regPass").value;
+
+    if(!name || !email || !pass) {
+        alert("All fields are required!");
+        return;
+    }
+
+    if(users.some(u => u.email === email)) {
+        alert("Email already registered!");
+        return;
+    }
+
+    users.push({ name, role, email, password: pass });
+    localStorage.setItem("users", JSON.stringify(users));
+    alert("Registration successful!");
+    document.getElementById("registerOverlay").remove();
+}
+function logout() {
+  role = "";
+  localStorage.removeItem("loggedInRole");
+
+  roleText.innerText = "";
+  featuredList.innerHTML = "";
+
+  calendarSection.style.display = "none";
+
+  showLoginMessage();
+}
+
+window.onload = function () {
+  const savedRole = localStorage.getItem("loggedInRole");
+
+  if (savedRole) {
+    role = savedRole;
+    roleText.innerText = role;
+    loadEvents();
+  } else {
+    calendarSection.style.display = "none";
+    showLoginMessage();
+  }
+};
+
+function showLoginMessage() {
+    featuredList.innerHTML = `
+        <div class="event-card" style="text-align:center">
+            <h3 style="color:#f1c40f">Please Login or Register to view events</h3>
+        </div>
+    `;
+}
+document.querySelectorAll(".block").forEach(b => {
+  b.onclick = () => {
+    if (!role) {
+      selectedCategory = null; 
+      showLoginMessage();
+      calendarSection.style.display = "none";
+      return;
+    }
+    selectedCategory = b.dataset.category;
+
+    if (role === "society") {
+      openEventForm(selectedCategory);
+    } else {
+      loadEvents();
+    }
+  };
+});
+
+function markInterested(eventTitle, eventLink) {
+    let popularity = JSON.parse(localStorage.getItem("popularity") || "{}");
+
+    if (!popularity[eventTitle]) popularity[eventTitle] = 0;
+    popularity[eventTitle]++;
+
+    localStorage.setItem("popularity", JSON.stringify(popularity));
+
+    
+    if(eventLink) window.open(eventLink, "_blank");
+
+    loadEvents();
+    displayPopularEvents();
+}
+function displayPopularEvents() {
+    const container = document.getElementById("popularEvents");
+    container.innerHTML = ""; 
+
+    let popularity = JSON.parse(localStorage.getItem("popularity") || "{}");
+    let events = JSON.parse(localStorage.getItem("events") || "[]");
+
+    
+    let sortedEvents = events.map(e => ({...e, count: popularity[e.title] || 0}));
+
+    
+    sortedEvents.sort((a, b) => b.count - a.count);
+
+
+    sortedEvents.slice(0, 5).forEach(e => {
+        let posterHTML = e.poster 
+            ? `<img src="${e.poster}" style="max-width:100%;margin:10px 0;border-radius:8px;">` 
+            : "";
+
+        container.innerHTML += `
+            <div class="event-card">
+                <h3 style="color:#f1c40f">${e.title}</h3>
+                <p>${e.date} | ${e.venue}</p>
+                <p>${e.desc}</p>
+                ${posterHTML}
+                <p><strong>Popularity:</strong> ${e.count}</p>
+            </div>
+        `;
+    });
+}
+
+
+</script>
+
+</body>
+</html>
